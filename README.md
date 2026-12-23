@@ -122,10 +122,10 @@ To update an action:
 3. Make sure that the new commit belongs to a genuine release of the action. Use the repo and the full version from the `uses:` line:
 
     ```sh
-    gh release view v7.0.1 --repo actions/checkout
+    gh release view v7.0.1 --repo actions/checkout --json isDraft,isPrerelease
     gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
     ```
 
-    The first command must show `draft: false` and `prerelease: false`. The second command must show the same commit as the lockfile. The lockfile adds `sha1-` before the commit.
+    The first command must show `false` for `isDraft` and for `isPrerelease`. The second command must show the same commit as the lockfile. The lockfile adds `sha1-` before the commit.
 
 4. Commit the workflow and the lockfile together.
