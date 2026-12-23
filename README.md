@@ -92,3 +92,40 @@ GitHub Actions deploys the site to Cloudflare Workers when a change goes into th
 The Worker serves the custom domain `wraithcode.io`. The `routes` key in `wrangler.jsonc` sets this domain. The Worker also operates at its `workers.dev` URL.
 
 The workflow uploads source maps to Sentry. The build uploads the client source maps. After the deployment, the workflow uploads the source map of `dist/_worker.js`, because Wrangler bundles the server code into this file. The release name is the commit SHA.
+
+### Locked actions
+
+The lockfile `.github/workflows/actions.lock` locks each action of the workflows to one commit. GitHub runs only the locked commits. Do not edit the lockfile by hand. The [`gh actions-lock`](https://github.com/github/gh-actions-lock) tool writes it.
+
+The locked actions do not update automatically, and this includes security fixes. You must update them yourself.
+
+Install the tool one time. You must have the [GitHub CLI](https://cli.github.com/), and you must sign in with `gh auth login`.
+
+```sh
+gh extension install github/gh-actions-lock
+```
+
+Run `gh actions-lock` each time you add, remove, or change a `uses:` line in a workflow. This includes the `uses:` lines of a new workflow.
+
+To update an action:
+
+1. Change the version in the `uses:` line of the action, for example to `actions/checkout@v7`.
+
+2. Update the lockfile:
+
+    ```sh
+    gh actions-lock
+    ```
+
+    The tool can change a short version, for example `v7`, to the full version of a release.
+
+3. Make sure that the new commit belongs to a genuine release of the action. Use the repo and the full version from the `uses:` line:
+
+    ```sh
+    gh release view v7.0.1 --repo actions/checkout
+    gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
+    ```
+
+    The first command must show `draft: false` and `prerelease: false`. The second command must show the same commit as the lockfile. The lockfile adds `sha1-` before the commit.
+
+4. Commit the workflow and the lockfile together.
